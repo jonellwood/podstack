@@ -19,6 +19,7 @@
 		"format": "prettier --write ."
 	},
 	"dependencies": {
+		"@supabase/supabase-js": "^2.110.8",
 		"dexie": "^4.2.0"
 	},
 	"devDependencies": {

@@ -1202,6 +1202,88 @@ h2 {
 	line-height: 1.5;
 }
 
+.account-sync {
+	margin-top: 10px;
+	padding: 18px;
+	border: 2px solid var(--line);
+	border-radius: 14px;
+	background: #ebe2d5;
+}
+
+.account-sync h3 {
+	margin: 3px 0 6px;
+	font-size: 1.15rem;
+}
+
+.account-sync > div > p:last-child,
+.sync-unavailable,
+.sync-foundation-note {
+	margin: 0;
+	color: var(--muted);
+	font-size: 0.7rem;
+	line-height: 1.5;
+}
+
+.account-sync form {
+	margin-top: 15px;
+}
+
+.account-sync form > label {
+	display: block;
+	margin-bottom: 7px;
+	font-family: var(--mono);
+	font-size: 0.6rem;
+	font-weight: 700;
+}
+
+.account-sync form > div {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 7px;
+}
+
+.account-sync input {
+	min-width: 0;
+	min-height: 40px;
+	padding: 0 10px;
+	border: 2px solid var(--line);
+	border-radius: 8px;
+	background: var(--paper);
+	color: var(--ink);
+}
+
+.account-sync button {
+	min-height: 40px;
+	padding: 0 11px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--dark);
+	color: white;
+	cursor: pointer;
+	font-family: var(--mono);
+	font-size: 0.58rem;
+	font-weight: 700;
+}
+
+.account-sync > button {
+	margin-top: 14px;
+}
+
+.sync-unavailable,
+.sync-foundation-note,
+.account-message {
+	margin-top: 13px;
+	padding-top: 11px;
+	border-top: 1px dashed var(--line);
+}
+
+.account-message {
+	color: var(--rust);
+	font-family: var(--mono);
+	font-size: 0.62rem;
+	line-height: 1.5;
+}
+
 .diagnostics-panel {
 	margin-top: 20px;
 	padding: 28px;
@@ -2171,7 +2253,8 @@ h2 {
 	}
 
 	.feed-form > div,
-	.discovery-form > div {
+	.discovery-form > div,
+	.account-sync form > div {
 		grid-template-columns: 1fr;
 	}
 

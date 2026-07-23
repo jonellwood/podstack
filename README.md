@@ -82,6 +82,9 @@ Dependencies are intentionally small:
   endpoint available in production.
 - **Dexie** provides a typed, migration-friendly IndexedDB API. Raw IndexedDB is asynchronous and
   error-prone enough to obscure the local-first domain model.
+- **Supabase JS** provides optional magic-link authentication and authenticated access to the sync
+  schema. It is loaded only when public Supabase configuration is present; local use remains the
+  default.
 - **TypeScript and svelte-check** enforce type safety across components and domain code.
 - **Vitest and jsdom** provide fast unit tests in the same Vite module environment.
 - **fake-indexeddb** supplies a standards-compatible in-memory IndexedDB implementation for
@@ -112,6 +115,22 @@ PODCAST_INDEX_API_SECRET=your_api_secret
 Copy `.env.example` to `.env` as a starting point. `.env` files are ignored and must never be
 committed. A deployment without these values continues to support direct RSS entry and returns a
 clear configuration message for search.
+
+## Optional Supabase account sync
+
+The first Milestone 4 foundation lives in `supabase/migrations`. Before enabling account controls,
+apply the migration to a Supabase project and configure:
+
+```sh
+PUBLIC_SUPABASE_URL=your_project_url
+PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_publishable_key
+```
+
+The migration creates canonical metadata tables plus user-owned subscriptions, episode state,
+queue, devices, and tombstone-capable sync events. Every user-owned table has RLS enabled and
+policies scoped with `auth.uid()`. Canonical metadata is read-only to authenticated browser
+clients. Account sign-in is optional and uses email magic links; signing out never removes local
+data.
 
 ## Product source of truth
 

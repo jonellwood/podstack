@@ -1,12 +1,25 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import type { Session } from '@supabase/supabase-js';
 	import { db } from '$lib/db/dexie';
 	import { createOpml, parseOpml, type OpmlSubscription } from '$lib/domain/feeds/opml';
+	import {
+		getAccountSession,
+		getSupabaseClient,
+		isAccountSyncConfigured,
+		sendSignInLink,
+		signOutAccount
+	} from '$lib/services/account.service';
 	import { loadFeed } from '$lib/services/feed.service';
 	import { saveSubscription } from '$lib/services/library.service';
 
 	let importing = $state(false);
 	let transferMessage = $state('');
+	let accountEmail = $state('');
+	let accountMessage = $state('');
+	let accountBusy = $state(false);
+	let accountSession = $state<Session | null>(null);
+	let syncConfigured = $state(false);
 	let diagnostics = $state({
 		subscriptions: 0,
 		episodes: 0,
@@ -42,7 +55,49 @@
 
 	onMount(() => {
 		void loadDiagnostics();
+		syncConfigured = isAccountSyncConfigured();
+		if (!syncConfigured) return;
+		void getAccountSession()
+			.then((session) => (accountSession = session))
+			.catch((error) => {
+				accountMessage = error instanceof Error ? error.message : 'Account session failed.';
+			});
+		const supabase = getSupabaseClient();
+		const {
+			data: { subscription }
+		} = supabase!.auth.onAuthStateChange((_event, session) => {
+			accountSession = session;
+		});
+		return () => subscription.unsubscribe();
 	});
+
+	async function requestSignIn() {
+		if (!accountEmail) return;
+		accountBusy = true;
+		accountMessage = '';
+		try {
+			await sendSignInLink(accountEmail);
+			accountMessage = 'Sign-in link sent. Check your email, then return to this deck.';
+		} catch (error) {
+			accountMessage =
+				error instanceof Error ? error.message : 'The sign-in link could not be sent.';
+		} finally {
+			accountBusy = false;
+		}
+	}
+
+	async function signOut() {
+		accountBusy = true;
+		accountMessage = '';
+		try {
+			await signOutAccount();
+			accountMessage = 'Signed out. Your local stack is still right here.';
+		} catch (error) {
+			accountMessage = error instanceof Error ? error.message : 'Sign out failed.';
+		} finally {
+			accountBusy = false;
+		}
+	}
 
 	async function exportOpml() {
 		const subscriptions = await db.subscriptions.toArray();
@@ -179,10 +234,51 @@
 		{#if transferMessage}
 			<p class="transfer-message" aria-live="polite">{transferMessage}</p>
 		{/if}
-		<div class="setting-row">
-			<span><strong>Account sync</strong><small>Optional cross-device sync comes later</small></span
-			>
-			<span class="muted">Not connected</span>
+		<div class="account-sync">
+			<div>
+				<p class="eyebrow">Account sync</p>
+				<h3>{accountSession ? 'Deck connected' : 'Carry your stack between devices'}</h3>
+				<p>
+					{accountSession
+						? `Signed in as ${accountSession.user.email ?? 'a Podstack listener'}.`
+						: 'Optional magic-link sign in. Local listening remains available without an account.'}
+				</p>
+			</div>
+			{#if accountSession}
+				<button onclick={signOut} disabled={accountBusy}>
+					{accountBusy ? 'Signing out…' : 'Sign out'}
+				</button>
+			{:else if syncConfigured}
+				<form
+					onsubmit={(event) => {
+						event.preventDefault();
+						void requestSignIn();
+					}}
+				>
+					<label for="account-email">Email address</label>
+					<div>
+						<input
+							id="account-email"
+							type="email"
+							bind:value={accountEmail}
+							placeholder="you@example.com"
+							required
+							autocomplete="email"
+						/>
+						<button disabled={accountBusy}>
+							{accountBusy ? 'Sending…' : 'Email a sign-in link'}
+						</button>
+					</div>
+				</form>
+			{:else}
+				<p class="sync-unavailable">Add Supabase environment variables to enable sign-in.</p>
+			{/if}
+			{#if accountMessage}<p class="account-message" aria-live="polite">{accountMessage}</p>{/if}
+			{#if accountSession}
+				<p class="sync-foundation-note">
+					Account connected. Data transfer will be enabled after the first migration is applied.
+				</p>
+			{/if}
 		</div>
 	</section>
 </div>
