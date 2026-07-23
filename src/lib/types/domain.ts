@@ -1,5 +1,7 @@
 export type SubscriptionMode = 'binge' | 'current';
 export type SubscriptionStatus = 'active' | 'accumulating' | 'caught-up' | 'archived';
+export type PostCatchUpMode = 'ask' | 'continue' | 'accumulate';
+export type AccumulationRule = 'manual' | 'count' | 'days';
 export type QueueLane = 'binge' | 'current' | 'manual';
 export type QueueSource = 'binge-refill' | 'current-policy' | 'manual';
 
@@ -51,6 +53,11 @@ export interface Subscription {
 	completionPercent: number;
 	includeTrailers: boolean;
 	includeBonus: boolean;
+	postCatchUpMode: PostCatchUpMode;
+	accumulationRule: AccumulationRule;
+	accumulationValue: number;
+	caughtUpAt?: string;
+	pausedAt?: string;
 	createdAt: string;
 	updatedAt: string;
 }

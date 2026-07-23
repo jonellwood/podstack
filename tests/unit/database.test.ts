@@ -22,7 +22,7 @@ describe('PodstackDatabase', () => {
 		const database = new PodstackDatabase(name);
 		await database.open();
 
-		expect(database.verno).toBe(4);
+		expect(database.verno).toBe(5);
 		expect(database.tables.map((table) => table.name).sort()).toEqual([
 			'episodeStates',
 			'episodes',
@@ -49,6 +49,9 @@ describe('PodstackDatabase', () => {
 			completionPercent: 0.9,
 			includeTrailers: false,
 			includeBonus: true,
+			postCatchUpMode: 'ask',
+			accumulationRule: 'manual',
+			accumulationValue: 3,
 			createdAt: now,
 			updatedAt: now
 		};

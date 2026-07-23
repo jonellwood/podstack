@@ -1,6 +1,16 @@
 import { db } from '$lib/db/dexie';
 import type { ParsedFeed } from '$lib/domain/feeds/parser';
 import type { Episode, EpisodeState, Subscription } from '$lib/types/domain';
+import { reconcileSubscriptionLifecycle } from './lifecycle.service';
+import { clearAutomaticQueueForSubscription, refillSubscriptionQueue } from './queue.service';
+
+async function syncQueueWithLifecycle(subscription: Subscription): Promise<void> {
+	if (subscription.status === 'active') {
+		await refillSubscriptionQueue(subscription.id, subscription.mode === 'current' ? 1 : 5);
+	} else {
+		await clearAutomaticQueueForSubscription(subscription.id);
+	}
+}
 
 export async function saveSubscription(
 	feed: ParsedFeed,
@@ -24,6 +34,9 @@ export async function saveSubscription(
 		completionPercent: existing?.completionPercent ?? 0.9,
 		includeTrailers: existing?.includeTrailers ?? false,
 		includeBonus: existing?.includeBonus ?? true,
+		postCatchUpMode: existing?.postCatchUpMode ?? 'ask',
+		accumulationRule: existing?.accumulationRule ?? 'manual',
+		accumulationValue: existing?.accumulationValue ?? 3,
 		createdAt: existing?.createdAt ?? now,
 		updatedAt: now
 	};
@@ -39,6 +52,7 @@ export async function saveSubscription(
 		await db.subscriptions.put(subscription);
 	});
 
+	await refillSubscriptionQueue(subscription.id, subscription.mode === 'current' ? 1 : 5);
 	return subscription;
 }
 
@@ -61,6 +75,11 @@ export async function refreshStoredFeed(feed: ParsedFeed): Promise<void> {
 			}))
 		);
 	});
+	const subscription = await db.subscriptions.where('podcastId').equals(feed.podcast.id).first();
+	if (subscription) {
+		const lifecycle = await reconcileSubscriptionLifecycle(subscription.id);
+		if (lifecycle.subscription) await syncQueueWithLifecycle(lifecycle.subscription);
+	}
 }
 
 export async function setEpisodesPlayed(episodes: Episode[], played: boolean): Promise<void> {
@@ -85,6 +104,14 @@ export async function setEpisodesPlayed(episodes: Episode[], played: boolean): P
 			})
 		);
 	});
+	const podcastIds = [...new Set(episodes.map((episode) => episode.podcastId))];
+	for (const podcastId of podcastIds) {
+		const subscription = await db.subscriptions.where('podcastId').equals(podcastId).first();
+		if (subscription) {
+			const lifecycle = await reconcileSubscriptionLifecycle(subscription.id);
+			if (lifecycle.subscription) await syncQueueWithLifecycle(lifecycle.subscription);
+		}
+	}
 }
 
 export async function updateStartBoundary(
@@ -99,7 +126,9 @@ export async function updateStartBoundary(
 		updatedAt: new Date().toISOString()
 	};
 	await db.subscriptions.put(updated);
-	return updated;
+	const lifecycle = await reconcileSubscriptionLifecycle(updated.id);
+	if (lifecycle.subscription) await syncQueueWithLifecycle(lifecycle.subscription);
+	return lifecycle.subscription ?? updated;
 }
 
 export interface SubscriptionPreferences {
@@ -110,6 +139,9 @@ export interface SubscriptionPreferences {
 	completionPercent: number;
 	includeTrailers: boolean;
 	includeBonus: boolean;
+	postCatchUpMode: Subscription['postCatchUpMode'];
+	accumulationRule: Subscription['accumulationRule'];
+	accumulationValue: number;
 }
 
 export async function updateSubscriptionPreferences(
@@ -122,7 +154,9 @@ export async function updateSubscriptionPreferences(
 		updatedAt: new Date().toISOString()
 	};
 	await db.subscriptions.put(updated);
-	return updated;
+	const lifecycle = await reconcileSubscriptionLifecycle(updated.id);
+	if (lifecycle.subscription) await syncQueueWithLifecycle(lifecycle.subscription);
+	return lifecycle.subscription ?? updated;
 }
 
 export async function removeSubscription(

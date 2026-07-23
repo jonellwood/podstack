@@ -3,7 +3,8 @@
 		name,
 		size = 22
 	}: {
-		name: 'library' | 'queue' | 'settings' | 'play' | 'pause' | 'back' | 'forward' | 'plus';
+		name:
+			'library' | 'queue' | 'settings' | 'play' | 'pause' | 'back' | 'forward' | 'plus' | 'search';
 		size?: number;
 	} = $props();
 </script>
@@ -39,6 +40,9 @@
 	{:else if name === 'forward'}
 		<path d="M19 8v5h-5M17.5 13A6 6 0 1 1 16 7.5" />
 		<text x="6.7" y="15.3" font-size="7" stroke="none" fill="currentColor">30</text>
+	{:else if name === 'search'}
+		<circle cx="10.5" cy="10.5" r="5.5" />
+		<path d="m15 15 4.5 4.5" />
 	{:else}
 		<path d="M12 5v14M5 12h14" />
 	{/if}

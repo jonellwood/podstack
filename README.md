@@ -3,7 +3,8 @@
 Podstack is a binge-first podcast player: choose a starting point, listen oldest to newest, catch
 up, and intentionally let a show accumulate before the next binge.
 
-This repository has completed **Milestone 1** and begun **Milestone 2**. It provides a responsive
+This repository has completed the local feed reader, playback, and core binge engine milestones,
+and now includes Podcast Index discovery. It provides a responsive
 SvelteKit application shell, local IndexedDB schema, installable PWA assets, defensive RSS
 ingestion, starting-point selection, persisted subscriptions, chronological show browsing, and
 duplicate-safe refresh. The original sample library remains clearly marked preview content while
@@ -59,9 +60,18 @@ Library's continue-listening deck is calculated from real subscriptions and epis
 prefers an unfinished episode, otherwise selects the oldest eligible episode, and reports remaining
 binge count and estimated time.
 
+The global queue is persisted in IndexedDB and refilled atomically. Binge subscriptions add oldest
+eligible episodes, current subscriptions use a separate newest-first lane, duplicate episodes are
+prevented, manual items remain locked, and every row exposes its source rule. Queue removal,
+within-lane reordering, completed-item cleanup, and playback handoff all operate on the same stored
+positions shown in the UI.
+
 The `/api/feed` fallback accepts public HTTP(S) feeds, rejects common local/private network
 destinations (including after redirects), enforces a timeout and 10 MB response limit, and never
 receives podcast credentials. Private authenticated feeds are not supported yet.
+
+The `/api/podcast-search` endpoint signs Podcast Index requests on the server, normalizes results,
+rate-limits callers, and briefly caches searches. API credentials never enter browser code.
 
 ## Dependencies
 
@@ -90,8 +100,18 @@ configuration lives in `netlify.toml`:
 - Publish directory: `build`
 - Node version: 22
 
-The `/api/feed` CORS fallback is emitted as part of the adapter's Netlify server function. No
-Netlify environment variables are required for the current local-first release.
+The `/api/feed` CORS fallback and `/api/podcast-search` discovery proxy are emitted as part of the
+adapter's Netlify server function. Create free Podcast Index credentials, then configure these
+variables both in `.env` for local development and in Netlify’s environment settings:
+
+```sh
+PODCAST_INDEX_API_KEY=your_api_key
+PODCAST_INDEX_API_SECRET=your_api_secret
+```
+
+Copy `.env.example` to `.env` as a starting point. `.env` files are ignored and must never be
+committed. A deployment without these values continues to support direct RSS entry and returns a
+clear configuration message for search.
 
 ## Product source of truth
 

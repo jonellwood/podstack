@@ -115,6 +115,19 @@
 			</button>
 		</div>
 
+		{#if $playerState.caughtUp}
+			<section class="caught-up-card" aria-labelledby="caught-up-title">
+				<p class="eyebrow">End of side A</p>
+				<h3 id="caught-up-title">You’re caught up.</h3>
+				<p>What should happen when this show releases more episodes?</p>
+				<div>
+					<button onclick={() => audioService.chooseCaughtUp('continue')}>Keep current</button>
+					<button onclick={() => audioService.chooseCaughtUp('accumulate')}>Let them build</button>
+					<button onclick={() => audioService.chooseCaughtUp('archive')}>Archive</button>
+				</div>
+			</section>
+		{/if}
+
 		<button class="transcript-toggle" disabled>
 			<span>Transcript unavailable for this episode</span><span>—</span>
 		</button>

@@ -59,6 +59,9 @@ const subscription: Subscription = {
 	completionPercent: 0.9,
 	includeTrailers: false,
 	includeBonus: true,
+	postCatchUpMode: 'ask',
+	accumulationRule: 'manual',
+	accumulationValue: 3,
 	createdAt: now,
 	updatedAt: now
 };

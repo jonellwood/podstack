@@ -6,6 +6,8 @@
 	import { isEpisodeEligible } from '$lib/domain/library/episode-browser';
 	import { libraryPreview } from '$lib/domain/library/demo-library';
 	import { audioService } from '$lib/services/audio.service';
+	import { applyCaughtUpChoice } from '$lib/services/lifecycle.service';
+	import { refillSubscriptionQueue } from '$lib/services/queue.service';
 	import type { Episode, EpisodeState, Podcast, Subscription } from '$lib/types/domain';
 	import { formatDuration } from '$lib/utils/time';
 
@@ -19,58 +21,118 @@
 	}
 
 	let storedShows = $state<StoredShow[]>([]);
+	let lifecycleMessage = $state('');
+	let activeShows = $derived(storedShows.filter((item) => item.subscription.status === 'active'));
+	let accumulatingShows = $derived(
+		storedShows.filter((item) => item.subscription.status === 'accumulating')
+	);
+	let caughtUpShows = $derived(
+		storedShows.filter((item) => item.subscription.status === 'caught-up')
+	);
+	let archivedShows = $derived(
+		storedShows.filter((item) => item.subscription.status === 'archived')
+	);
 	let continueItem = $derived(
-		storedShows.find((item) => item.nextState?.progressSeconds) ??
-			storedShows.find((item) => item.nextEpisode)
+		activeShows.find((item) => item.nextState?.progressSeconds) ??
+			activeShows.find((item) => item.nextEpisode)
 	);
 
-	onMount(() => {
-		let active = true;
-		async function loadLibrary() {
-			const subscriptions = await db.subscriptions.toArray();
-			const results = await Promise.all(
-				subscriptions.map(async (subscription) => {
-					const podcast = await db.podcasts.get(subscription.podcastId);
-					if (!podcast) return undefined;
-					const episodes = await db.episodes
-						.where('podcastId')
-						.equals(subscription.podcastId)
-						.toArray();
-					const states = await db.episodeStates.bulkGet(episodes.map((episode) => episode.id));
-					const stateMap = new Map(
-						states.filter((state) => state !== undefined).map((state) => [state.episodeId, state])
+	async function loadLibrary() {
+		const subscriptions = await db.subscriptions.toArray();
+		const results = await Promise.all(
+			subscriptions.map(async (subscription) => {
+				const podcast = await db.podcasts.get(subscription.podcastId);
+				if (!podcast) return undefined;
+				const episodes = await db.episodes
+					.where('podcastId')
+					.equals(subscription.podcastId)
+					.toArray();
+				const states = await db.episodeStates.bulkGet(episodes.map((episode) => episode.id));
+				const stateMap = new Map(
+					states.filter((state) => state !== undefined).map((state) => [state.episodeId, state])
+				);
+				const eligible = episodes
+					.filter((episode) => isEpisodeEligible(episode, subscription, stateMap.get(episode.id)))
+					.toSorted(
+						(a, b) => new Date(a.publishedAt).getTime() - new Date(b.publishedAt).getTime()
 					);
-					const eligible = episodes
-						.filter((episode) => isEpisodeEligible(episode, subscription, stateMap.get(episode.id)))
-						.toSorted(
-							(a, b) => new Date(a.publishedAt).getTime() - new Date(b.publishedAt).getTime()
-						);
-					const inProgress = episodes.find((episode) => {
-						const state = stateMap.get(episode.id);
-						return state && state.progressSeconds > 0 && !state.played;
-					});
-					const nextEpisode = inProgress ?? eligible[0];
-					return {
-						subscription,
-						podcast,
-						remaining: eligible.length,
-						remainingSeconds: eligible.reduce(
-							(total, episode) => total + (episode.durationSeconds ?? 0),
-							0
-						),
-						nextEpisode,
-						nextState: nextEpisode ? stateMap.get(nextEpisode.id) : undefined
-					};
-				})
-			);
-			if (active) storedShows = results.filter((result) => result !== undefined);
-		}
+				const inProgress = episodes.find((episode) => {
+					const state = stateMap.get(episode.id);
+					return state && state.progressSeconds > 0 && !state.played;
+				});
+				const nextEpisode = inProgress ?? eligible[0];
+				return {
+					subscription,
+					podcast,
+					remaining: eligible.length,
+					remainingSeconds: eligible.reduce(
+						(total, episode) => total + (episode.durationSeconds ?? 0),
+						0
+					),
+					nextEpisode,
+					nextState: nextEpisode ? stateMap.get(nextEpisode.id) : undefined
+				};
+			})
+		);
+		storedShows = results.filter((result) => result !== undefined);
+	}
+
+	async function resumeShow(item: StoredShow) {
+		const subscription = await applyCaughtUpChoice(item.subscription.id, 'resume');
+		if (!subscription) return;
+		await refillSubscriptionQueue(subscription.id, subscription.mode === 'current' ? 1 : 5);
+		lifecycleMessage = `${item.podcast.title} is back on track.`;
+		await loadLibrary();
+	}
+
+	onMount(() => {
 		void loadLibrary();
-		return () => {
-			active = false;
-		};
 	});
 </script>
+
+{#snippet subscriptionSection(
+	title: string,
+	eyebrow: string,
+	items: StoredShow[],
+	description: string,
+	resumable = false
+)}
+	{#if items.length > 0}
+		<section class="real-library lifecycle-section" aria-label={title}>
+			<div class="section-heading">
+				<div>
+					<p class="eyebrow">{eyebrow}</p>
+					<h2>{title}</h2>
+				</div>
+				<span>{description}</span>
+			</div>
+			<div class="subscription-grid">
+				{#each items as item}
+					<article class="subscription-card">
+						<a class="subscription-card-link" href={`/show/${item.subscription.id}`}>
+							{#if item.podcast.artworkUrl}
+								<img src={item.podcast.artworkUrl} alt="" />
+							{:else}
+								<div class="feed-placeholder" aria-hidden="true">
+									<span class="reel"></span><span class="reel"></span>
+								</div>
+							{/if}
+							<div>
+								<p class="eyebrow">{item.subscription.mode} · {item.subscription.status}</p>
+								<h3>{item.podcast.title}</h3>
+								<p>{item.podcast.author}</p>
+								<span>{item.remaining} eligible episode{item.remaining === 1 ? '' : 's'}</span>
+							</div>
+						</a>
+						{#if resumable}
+							<button class="resume-binge" onclick={() => resumeShow(item)}>Resume binge</button>
+						{/if}
+					</article>
+				{/each}
+			</div>
+		</section>
+	{/if}
+{/snippet}
 
 <svelte:head>
 	<title>Library · Podstack</title>
@@ -88,35 +150,17 @@
 	</a>
 </div>
 
-{#if storedShows.length > 0}
-	<section class="real-library" aria-labelledby="subscribed-title">
-		<div class="section-heading">
-			<div>
-				<p class="eyebrow">On this device</p>
-				<h2 id="subscribed-title">Your subscriptions</h2>
-			</div>
-		</div>
-		<div class="subscription-grid">
-			{#each storedShows as item}
-				<a class="subscription-card" href={`/show/${item.subscription.id}`}>
-					{#if item.podcast.artworkUrl}
-						<img src={item.podcast.artworkUrl} alt="" />
-					{:else}
-						<div class="feed-placeholder" aria-hidden="true">
-							<span class="reel"></span><span class="reel"></span>
-						</div>
-					{/if}
-					<div>
-						<p class="eyebrow">{item.subscription.mode}</p>
-						<h3>{item.podcast.title}</h3>
-						<p>{item.podcast.author}</p>
-						<span>{item.remaining} episodes from your start point</span>
-					</div>
-				</a>
-			{/each}
-		</div>
-	</section>
-{/if}
+{#if lifecycleMessage}<p class="lifecycle-message" aria-live="polite">{lifecycleMessage}</p>{/if}
+{@render subscriptionSection('Active binges', 'On the deck', activeShows, 'Queued and spinning')}
+{@render subscriptionSection(
+	'Accumulating',
+	'Resting',
+	accumulatingShows,
+	'Building your next binge',
+	true
+)}
+{@render subscriptionSection('Caught up', 'End of side A', caughtUpShows, 'Waiting for a decision')}
+{@render subscriptionSection('Archived', 'On the shelf', archivedShows, 'Kept with your history')}
 
 <section class="continue-panel" aria-labelledby="continue-title">
 	<div class="section-heading">
@@ -175,27 +219,29 @@
 	{/if}
 </section>
 
-<section aria-labelledby="active-title">
-	<div class="section-heading">
-		<div>
-			<p class="eyebrow">In progress</p>
-			<h2 id="active-title">Active binges</h2>
+{#if storedShows.length === 0}
+	<section aria-labelledby="active-title">
+		<div class="section-heading">
+			<div>
+				<p class="eyebrow">In progress</p>
+				<h2 id="active-title">Active binges</h2>
+			</div>
+			<a href="/queue">View queue</a>
 		</div>
-		<a href="/queue">View queue</a>
-	</div>
-	<div class="card-grid">
-		{#each libraryPreview as show}
-			<ShowCard {show} />
-		{/each}
-	</div>
-</section>
+		<div class="card-grid">
+			{#each libraryPreview as show}
+				<ShowCard {show} />
+			{/each}
+		</div>
+	</section>
 
-<section class="empty-section" aria-labelledby="accumulating-title">
-	<div>
-		<p class="eyebrow">Resting</p>
-		<h2 id="accumulating-title">Accumulating</h2>
-	</div>
-	<p>Shows you pause will wait here while new episodes build into your next binge.</p>
-</section>
+	<section class="empty-section" aria-labelledby="accumulating-title">
+		<div>
+			<p class="eyebrow">Resting</p>
+			<h2 id="accumulating-title">Accumulating</h2>
+		</div>
+		<p>Shows you pause will wait here while new episodes build into your next binge.</p>
+	</section>
 
-<p class="demo-note">Preview content for the Milestone 0 application shell.</p>
+	<p class="demo-note">Preview content for the Milestone 0 application shell.</p>
+{/if}

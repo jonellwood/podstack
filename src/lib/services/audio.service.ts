@@ -4,6 +4,20 @@ import { isEpisodeEligible } from '$lib/domain/library/episode-browser';
 import { shouldComplete } from '$lib/domain/playback/completion';
 import { playerState } from '$lib/stores/player.store';
 import type { Episode, EpisodeState, Podcast, Subscription } from '$lib/types/domain';
+import {
+	applyCaughtUpChoice,
+	reconcileSubscriptionLifecycle,
+	type CaughtUpChoice
+} from './lifecycle.service';
+import {
+	clearAutomaticQueueForSubscription,
+	ensureEpisodeQueued,
+	firstQueueItem,
+	firstQueueItemForPodcast,
+	nextQueueItemAfter,
+	refillSubscriptionQueue,
+	removeEpisodeFromQueue
+} from './queue.service';
 
 export class AudioService {
 	private audio?: HTMLAudioElement;
@@ -111,6 +125,10 @@ export class AudioService {
 				value: episode.id,
 				updatedAt: new Date().toISOString()
 			});
+			await ensureEpisodeQueued(episode.id);
+			if (subscription) {
+				await refillSubscriptionQueue(subscription.id, subscription.mode === 'current' ? 1 : 5);
+			}
 			playerState.set({
 				episode,
 				podcast,
@@ -118,7 +136,8 @@ export class AudioService {
 				loading: true,
 				currentTime: this.pendingPosition,
 				duration: episode.durationSeconds ?? state?.durationSecondsObserved ?? 0,
-				playbackRate: this.audio.playbackRate
+				playbackRate: this.audio.playbackRate,
+				caughtUp: false
 			});
 			this.updateMediaMetadata();
 			this.switchingEpisode = false;
@@ -199,7 +218,35 @@ export class AudioService {
 		this.patch({ sleepEndsAt });
 	}
 
+	async chooseCaughtUp(choice: CaughtUpChoice): Promise<void> {
+		if (!this.subscription) return;
+		const updated = await applyCaughtUpChoice(this.subscription.id, choice);
+		if (!updated) return;
+		this.subscription = updated;
+		this.patch({ caughtUp: false });
+		if (choice === 'resume') {
+			await refillSubscriptionQueue(updated.id, updated.mode === 'current' ? 1 : 5);
+			const next = await firstQueueItemForPodcast(updated.podcastId);
+			if (next) await this.loadEpisode(next.episodeId, true);
+		} else {
+			await clearAutomaticQueueForSubscription(updated.id);
+		}
+	}
+
 	async playNext(): Promise<void> {
+		if (!this.episode) return;
+		let nextItem = await nextQueueItemAfter(this.episode.id);
+		if (!nextItem && this.subscription) {
+			await refillSubscriptionQueue(
+				this.subscription.id,
+				this.subscription.mode === 'current' ? 1 : 5
+			);
+			nextItem = await nextQueueItemAfter(this.episode.id);
+		}
+		if (nextItem) {
+			await this.loadEpisode(nextItem.episodeId, true);
+			return;
+		}
 		const next = await this.findAdjacent(1);
 		if (next) await this.loadEpisode(next.id, true);
 	}
@@ -248,8 +295,32 @@ export class AudioService {
 		this.advancing = true;
 		this.audio?.pause();
 		this.patch({ playing: false });
+		const queuedNext = this.episode ? await nextQueueItemAfter(this.episode.id) : undefined;
 		await this.persistProgress(true);
-		await this.playNext();
+		if (this.episode) await removeEpisodeFromQueue(this.episode.id);
+		const lifecycle = this.subscription
+			? await reconcileSubscriptionLifecycle(this.subscription.id)
+			: undefined;
+		if (lifecycle?.subscription) this.subscription = lifecycle.subscription;
+		if (this.subscription) {
+			if (this.subscription.status === 'active') {
+				await refillSubscriptionQueue(
+					this.subscription.id,
+					this.subscription.mode === 'current' ? 1 : 5
+				);
+			} else {
+				await clearAutomaticQueueForSubscription(this.subscription.id);
+			}
+		}
+		const nextItem =
+			this.subscription?.status === 'active'
+				? (queuedNext ?? (await firstQueueItem()))
+				: await firstQueueItem();
+		if (nextItem) {
+			await this.loadEpisode(nextItem.episodeId, true);
+		} else if (lifecycle?.decision?.caughtUp) {
+			this.patch({ caughtUp: true });
+		}
 		this.advancing = false;
 	}
 

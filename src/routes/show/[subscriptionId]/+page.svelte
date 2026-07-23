@@ -40,6 +40,9 @@
 	let preferenceCompletion = $state(0.9);
 	let preferenceTrailers = $state(false);
 	let preferenceBonus = $state(true);
+	let preferencePostCatchUp = $state<Subscription['postCatchUpMode']>('ask');
+	let preferenceAccumulationRule = $state<Subscription['accumulationRule']>('manual');
+	let preferenceAccumulationValue = $state(3);
 	let confirmUnsubscribe = $state(false);
 	let preserveHistory = $state(true);
 	let visibleEpisodes = $derived(
@@ -80,6 +83,9 @@
 		preferenceCompletion = subscription.completionPercent;
 		preferenceTrailers = subscription.includeTrailers;
 		preferenceBonus = subscription.includeBonus;
+		preferencePostCatchUp = subscription.postCatchUpMode;
+		preferenceAccumulationRule = subscription.accumulationRule;
+		preferenceAccumulationValue = subscription.accumulationValue;
 		loading = false;
 	}
 
@@ -142,7 +148,10 @@
 			skipOutroSeconds: preferenceOutro,
 			completionPercent: preferenceCompletion,
 			includeTrailers: preferenceTrailers,
-			includeBonus: preferenceBonus
+			includeBonus: preferenceBonus,
+			postCatchUpMode: preferencePostCatchUp,
+			accumulationRule: preferenceAccumulationRule,
+			accumulationValue: Math.max(1, preferenceAccumulationValue)
 		});
 		message = 'Show settings saved on this device.';
 		savingSettings = false;
@@ -243,6 +252,30 @@
 					<option value={90}>Last 90 seconds</option>
 				</select>
 			</label>
+			<label>
+				<span>When caught up</span>
+				<select bind:value={preferencePostCatchUp}>
+					<option value="ask">Ask me</option>
+					<option value="continue">Keep current</option>
+					<option value="accumulate">Let episodes build</option>
+				</select>
+			</label>
+			<label>
+				<span>Release accumulation</span>
+				<select bind:value={preferenceAccumulationRule}>
+					<option value="manual">When I say so</option>
+					<option value="count">After an episode count</option>
+					<option value="days">After the oldest waits</option>
+				</select>
+			</label>
+			{#if preferenceAccumulationRule !== 'manual'}
+				<label>
+					<span>
+						{preferenceAccumulationRule === 'count' ? 'Episode threshold' : 'Days to wait'}
+					</span>
+					<input type="number" min="1" max="99" bind:value={preferenceAccumulationValue} />
+				</label>
+			{/if}
 			<label class="check-setting">
 				<input type="checkbox" bind:checked={preferenceTrailers} />
 				<span>Include trailers</span>

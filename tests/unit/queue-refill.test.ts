@@ -21,4 +21,8 @@ describe('selectQueueRefill', () => {
 	it('returns no candidates when lookahead is disabled', () => {
 		expect(selectQueueRefill(episodes, new Set(), 0)).toEqual([]);
 	});
+
+	it('selects newest first for current shows', () => {
+		expect(selectQueueRefill(episodes, new Set(), 2, 'current')).toEqual(['newest', 'middle']);
+	});
 });

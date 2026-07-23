@@ -10,6 +10,7 @@ export interface PlayerSnapshot {
 	duration: number;
 	playbackRate: number;
 	sleepEndsAt?: number;
+	caughtUp?: boolean;
 	error?: string;
 }
 

@@ -82,6 +82,26 @@ export class PodstackDatabase extends Dexie {
 						subscription.skipOutroSeconds ??= 0;
 					});
 			});
+
+		this.version(5)
+			.stores({
+				podcasts: 'id, &feedUrl, title, updatedAt',
+				episodes: 'id, podcastId, &[podcastId+identityKey], publishedAt, updatedAt',
+				subscriptions: 'id, &podcastId, mode, status, updatedAt',
+				episodeStates: 'episodeId, updatedAt',
+				queueItems: 'id, &episodeId, position, lane, updatedAt',
+				settings: 'key, updatedAt'
+			})
+			.upgrade(async (transaction) => {
+				await transaction
+					.table('subscriptions')
+					.toCollection()
+					.modify((subscription) => {
+						subscription.postCatchUpMode ??= 'ask';
+						subscription.accumulationRule ??= 'manual';
+						subscription.accumulationValue ??= 3;
+					});
+			});
 	}
 }
 
