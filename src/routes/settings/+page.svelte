@@ -8,7 +8,8 @@
 		getSupabaseClient,
 		isAccountSyncConfigured,
 		sendSignInLink,
-		signOutAccount
+		signOutAccount,
+		verifySignInCode
 	} from '$lib/services/account.service';
 	import { loadFeed } from '$lib/services/feed.service';
 	import { saveSubscription } from '$lib/services/library.service';
@@ -17,8 +18,10 @@
 	let importing = $state(false);
 	let transferMessage = $state('');
 	let accountEmail = $state('');
+	let accountCode = $state('');
 	let accountMessage = $state('');
 	let accountBusy = $state(false);
+	let awaitingCode = $state(false);
 	let accountSession = $state<Session | null>(null);
 	let syncConfigured = $state(false);
 	let syncing = $state(false);
@@ -83,10 +86,28 @@
 		accountMessage = '';
 		try {
 			await sendSignInLink(accountEmail);
-			accountMessage = 'Sign-in link sent. Check your email, then return to this deck.';
+			awaitingCode = true;
+			accountMessage = 'Code sent. Enter the eight digits from your email.';
 		} catch (error) {
 			accountMessage =
 				error instanceof Error ? error.message : 'The sign-in link could not be sent.';
+		} finally {
+			accountBusy = false;
+		}
+	}
+
+	async function verifyCode() {
+		if (!accountEmail || accountCode.replace(/\s/g, '').length !== 8) return;
+		accountBusy = true;
+		accountMessage = '';
+		try {
+			accountSession = await verifySignInCode(accountEmail, accountCode);
+			accountCode = '';
+			awaitingCode = false;
+			accountMessage = 'Deck connected. You can sync this stack now.';
+		} catch (error) {
+			accountMessage =
+				error instanceof Error ? error.message : 'The sign-in code could not be verified.';
 		} finally {
 			accountBusy = false;
 		}
@@ -275,27 +296,64 @@
 					</button>
 				</div>
 			{:else if syncConfigured}
-				<form
-					onsubmit={(event) => {
-						event.preventDefault();
-						void requestSignIn();
-					}}
-				>
-					<label for="account-email">Email address</label>
-					<div>
-						<input
-							id="account-email"
-							type="email"
-							bind:value={accountEmail}
-							placeholder="you@example.com"
-							required
-							autocomplete="email"
-						/>
-						<button disabled={accountBusy}>
-							{accountBusy ? 'Sending…' : 'Email a sign-in link'}
+				{#if awaitingCode}
+					<form
+						class="otp-form"
+						onsubmit={(event) => {
+							event.preventDefault();
+							void verifyCode();
+						}}
+					>
+						<label for="account-code">Eight-digit sign-in code</label>
+						<div>
+							<input
+								id="account-code"
+								class="otp-input"
+								type="text"
+								inputmode="numeric"
+								autocomplete="one-time-code"
+								pattern={'[0-9 ]{8,}'}
+								maxlength="11"
+								bind:value={accountCode}
+								placeholder="00000000"
+								required
+							/>
+							<button disabled={accountBusy || accountCode.replace(/\s/g, '').length !== 8}>
+								{accountBusy ? 'Checking…' : 'Connect deck'}
+							</button>
+						</div>
+						<button
+							class="resend-code"
+							type="button"
+							disabled={accountBusy}
+							onclick={requestSignIn}
+						>
+							Send another code
 						</button>
-					</div>
-				</form>
+					</form>
+				{:else}
+					<form
+						onsubmit={(event) => {
+							event.preventDefault();
+							void requestSignIn();
+						}}
+					>
+						<label for="account-email">Email address</label>
+						<div>
+							<input
+								id="account-email"
+								type="email"
+								bind:value={accountEmail}
+								placeholder="you@example.com"
+								required
+								autocomplete="email"
+							/>
+							<button disabled={accountBusy}>
+								{accountBusy ? 'Sending…' : 'Email a sign-in code'}
+							</button>
+						</div>
+					</form>
+				{/if}
 			{:else}
 				<p class="sync-unavailable">Add Supabase environment variables to enable sign-in.</p>
 			{/if}

@@ -39,6 +39,19 @@ export async function sendSignInLink(email: string): Promise<void> {
 	if (error) throw error;
 }
 
+export async function verifySignInCode(email: string, token: string): Promise<Session> {
+	const supabase = getSupabaseClient();
+	if (!supabase) throw new Error('Account sync is not configured on this deployment.');
+	const { data, error } = await supabase.auth.verifyOtp({
+		email,
+		token: token.replace(/\s/g, ''),
+		type: 'email'
+	});
+	if (error) throw error;
+	if (!data.session) throw new Error('The sign-in code could not create a session.');
+	return data.session;
+}
+
 export async function signOutAccount(): Promise<void> {
 	const supabase = getSupabaseClient();
 	if (!supabase) return;
