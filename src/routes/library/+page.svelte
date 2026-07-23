@@ -3,16 +3,26 @@
 	import AppIcon from '$lib/components/AppIcon.svelte';
 	import ShowCard from '$lib/components/ShowCard.svelte';
 	import { db } from '$lib/db/dexie';
+	import { isEpisodeEligible } from '$lib/domain/library/episode-browser';
 	import { libraryPreview } from '$lib/domain/library/demo-library';
-	import type { Podcast, Subscription } from '$lib/types/domain';
+	import { audioService } from '$lib/services/audio.service';
+	import type { Episode, EpisodeState, Podcast, Subscription } from '$lib/types/domain';
+	import { formatDuration } from '$lib/utils/time';
 
 	interface StoredShow {
 		subscription: Subscription;
 		podcast: Podcast;
 		remaining: number;
+		remainingSeconds: number;
+		nextEpisode?: Episode;
+		nextState?: EpisodeState;
 	}
 
 	let storedShows = $state<StoredShow[]>([]);
+	let continueItem = $derived(
+		storedShows.find((item) => item.nextState?.progressSeconds) ??
+			storedShows.find((item) => item.nextEpisode)
+	);
 
 	onMount(() => {
 		let active = true;
@@ -26,11 +36,31 @@
 						.where('podcastId')
 						.equals(subscription.podcastId)
 						.toArray();
-					const remaining = episodes.filter(
-						(episode) =>
-							!subscription.startPublishedAt || episode.publishedAt >= subscription.startPublishedAt
-					).length;
-					return { subscription, podcast, remaining };
+					const states = await db.episodeStates.bulkGet(episodes.map((episode) => episode.id));
+					const stateMap = new Map(
+						states.filter((state) => state !== undefined).map((state) => [state.episodeId, state])
+					);
+					const eligible = episodes
+						.filter((episode) => isEpisodeEligible(episode, subscription, stateMap.get(episode.id)))
+						.toSorted(
+							(a, b) => new Date(a.publishedAt).getTime() - new Date(b.publishedAt).getTime()
+						);
+					const inProgress = episodes.find((episode) => {
+						const state = stateMap.get(episode.id);
+						return state && state.progressSeconds > 0 && !state.played;
+					});
+					const nextEpisode = inProgress ?? eligible[0];
+					return {
+						subscription,
+						podcast,
+						remaining: eligible.length,
+						remainingSeconds: eligible.reduce(
+							(total, episode) => total + (episode.durationSeconds ?? 0),
+							0
+						),
+						nextEpisode,
+						nextState: nextEpisode ? stateMap.get(nextEpisode.id) : undefined
+					};
 				})
 			);
 			if (active) storedShows = results.filter((result) => result !== undefined);
@@ -96,21 +126,53 @@
 		</div>
 		<span class="rule-note">Oldest eligible episode</span>
 	</div>
-	<div class="hero-episode">
-		<div class="hero-art cassette" aria-hidden="true">
-			<span class="reel"></span><span class="reel"></span>
+	{#if continueItem?.nextEpisode}
+		<div class="hero-episode">
+			<div class="hero-art cassette" aria-hidden="true">
+				<span class="reel"></span><span class="reel"></span>
+			</div>
+			<div class="hero-copy">
+				<span class="status-pill">{continueItem.remaining} eligible episodes</span>
+				<h3>{continueItem.nextEpisode.title}</h3>
+				<p>{continueItem.podcast.title} · {continueItem.podcast.author}</p>
+				<div class="hero-progress">
+					<span
+						style:width={`${Math.min(
+							100,
+							((continueItem.nextState?.progressSeconds ?? 0) /
+								(continueItem.nextEpisode.durationSeconds || 1)) *
+								100
+						)}%`}
+					></span>
+				</div>
+				<p class="time-row">
+					<span>{formatDuration(continueItem.nextState?.progressSeconds ?? 0)} listened</span>
+					<span>{formatDuration(continueItem.remainingSeconds)} left in this binge</span>
+				</p>
+			</div>
+			<button
+				class="hero-play"
+				aria-label={`Play ${continueItem.nextEpisode.title}`}
+				onclick={() => audioService.loadEpisode(continueItem!.nextEpisode!.id)}
+			>
+				<AppIcon name="play" size={30} />
+			</button>
 		</div>
-		<div class="hero-copy">
-			<span class="status-pill">Episode 6 of 14</span>
-			<h3>The long way through</h3>
-			<p>Field Notes · Season 2</p>
-			<div class="hero-progress"><span></span></div>
-			<p class="time-row"><span>31:08 listened</span><span>18:54 left</span></p>
+	{:else}
+		<div class="hero-episode preview-hero">
+			<div class="hero-art cassette" aria-hidden="true">
+				<span class="reel"></span><span class="reel"></span>
+			</div>
+			<div class="hero-copy">
+				<span class="status-pill">Empty deck</span>
+				<h3>Add a show to start listening</h3>
+				<p>Your oldest eligible episode will appear here.</p>
+			</div>
+			<a class="hero-play" href="/add" aria-label="Add a show">
+				<AppIcon name="plus" size={30} />
+			</a>
 		</div>
-		<button class="hero-play" aria-label="Continue The long way through">
-			<AppIcon name="play" size={30} />
-		</button>
-	</div>
+	{/if}
 </section>
 
 <section aria-labelledby="active-title">

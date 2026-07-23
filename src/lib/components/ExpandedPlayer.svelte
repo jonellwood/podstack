@@ -93,6 +93,10 @@
 				<AppIcon name="forward" size={28} />
 			</button>
 		</div>
+		<div class="track-controls">
+			<button onclick={() => audioService.playPrevious()}>Previous episode</button>
+			<button onclick={() => audioService.playNext()}>Next episode</button>
+		</div>
 
 		<div class="player-options">
 			<button onclick={cycleSpeed}>

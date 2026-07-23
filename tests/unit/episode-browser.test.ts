@@ -54,6 +54,8 @@ const subscription: Subscription = {
 	startEpisodeId: 'b',
 	startPublishedAt: episodes[1].publishedAt,
 	playbackSpeed: 1,
+	skipIntroSeconds: 0,
+	skipOutroSeconds: 0,
 	completionPercent: 0.9,
 	includeTrailers: false,
 	includeBonus: false,

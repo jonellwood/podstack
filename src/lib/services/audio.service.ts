@@ -5,7 +5,7 @@ import { shouldComplete } from '$lib/domain/playback/completion';
 import { playerState } from '$lib/stores/player.store';
 import type { Episode, EpisodeState, Podcast, Subscription } from '$lib/types/domain';
 
-class AudioService {
+export class AudioService {
 	private audio?: HTMLAudioElement;
 	private episode?: Episode;
 	private podcast?: Podcast;
@@ -14,6 +14,7 @@ class AudioService {
 	private lastPersistedAt = 0;
 	private sleepTimer?: ReturnType<typeof setTimeout>;
 	private switchingEpisode = false;
+	private advancing = false;
 
 	attach(audio: HTMLAudioElement): () => void {
 		this.audio = audio;
@@ -36,6 +37,15 @@ class AudioService {
 				duration: Number.isFinite(audio.duration) ? audio.duration : 0
 			});
 			if (Date.now() - this.lastPersistedAt >= 5000) void this.persistProgress();
+			const skipOutro = this.subscription?.skipOutroSeconds ?? 0;
+			if (
+				!this.advancing &&
+				skipOutro > 0 &&
+				Number.isFinite(audio.duration) &&
+				audio.duration - audio.currentTime <= skipOutro
+			) {
+				void this.handleEnded();
+			}
 		};
 		const playing = () => this.patch({ playing: true, loading: false, error: undefined });
 		const paused = () => {
@@ -89,7 +99,10 @@ class AudioService {
 			this.episode = episode;
 			this.podcast = podcast;
 			this.subscription = subscription;
-			this.pendingPosition = state?.played ? 0 : (state?.progressSeconds ?? 0);
+			this.pendingPosition = state?.played
+				? 0
+				: Math.max(state?.progressSeconds ?? 0, subscription?.skipIntroSeconds ?? 0);
+			this.advancing = false;
 			this.audio.src = episode.enclosureUrl;
 			this.audio.playbackRate = subscription?.playbackSpeed ?? 1;
 			this.audio.load();
@@ -134,6 +147,15 @@ class AudioService {
 	toggle(): void {
 		if (this.audio?.paused) void this.play();
 		else this.pause();
+	}
+
+	retry(): void {
+		if (!this.audio || !this.episode) return;
+		this.pendingPosition = this.audio.currentTime || get(playerState).currentTime;
+		this.audio.src = this.episode.enclosureUrl;
+		this.audio.load();
+		this.patch({ loading: true, error: undefined });
+		void this.play();
 	}
 
 	seekTo(seconds: number): void {
@@ -222,9 +244,13 @@ class AudioService {
 	}
 
 	private async handleEnded(): Promise<void> {
+		if (this.advancing) return;
+		this.advancing = true;
+		this.audio?.pause();
 		this.patch({ playing: false });
 		await this.persistProgress(true);
 		await this.playNext();
+		this.advancing = false;
 	}
 
 	private async restoreLastEpisode(): Promise<void> {

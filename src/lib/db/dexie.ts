@@ -63,6 +63,25 @@ export class PodstackDatabase extends Dexie {
 			queueItems: 'id, &episodeId, position, lane, updatedAt',
 			settings: 'key, updatedAt'
 		});
+
+		this.version(4)
+			.stores({
+				podcasts: 'id, &feedUrl, title, updatedAt',
+				episodes: 'id, podcastId, &[podcastId+identityKey], publishedAt, updatedAt',
+				subscriptions: 'id, &podcastId, mode, status, updatedAt',
+				episodeStates: 'episodeId, updatedAt',
+				queueItems: 'id, &episodeId, position, lane, updatedAt',
+				settings: 'key, updatedAt'
+			})
+			.upgrade(async (transaction) => {
+				await transaction
+					.table('subscriptions')
+					.toCollection()
+					.modify((subscription) => {
+						subscription.skipIntroSeconds ??= 0;
+						subscription.skipOutroSeconds ??= 0;
+					});
+			});
 	}
 }
 

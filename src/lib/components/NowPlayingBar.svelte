@@ -69,7 +69,12 @@
 			</label>
 			<span>−{formatTime(Math.max(0, $playerState.duration - $playerState.currentTime))}</span>
 		</div>
-		{#if $playerState.error}<p class="player-error">{$playerState.error}</p>{/if}
+		{#if $playerState.error}
+			<p class="player-error">
+				{$playerState.error}
+				<button onclick={() => audioService.retry()}>Retry</button>
+			</p>
+		{/if}
 	</aside>
 {/if}
 

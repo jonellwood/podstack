@@ -46,6 +46,8 @@ export interface Subscription {
 	startEpisodeId?: string;
 	startPublishedAt?: string;
 	playbackSpeed: number;
+	skipIntroSeconds: number;
+	skipOutroSeconds: number;
 	completionPercent: number;
 	includeTrailers: boolean;
 	includeBonus: boolean;

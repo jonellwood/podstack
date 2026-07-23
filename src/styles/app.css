@@ -670,6 +670,16 @@ h2 {
 	font-size: 0.56rem;
 }
 
+.player-error button {
+	margin-left: 7px;
+	padding: 1px 5px;
+	border: 1px solid currentColor;
+	border-radius: 4px;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
 .expanded-player-backdrop {
 	position: fixed;
 	z-index: 40;
@@ -843,6 +853,24 @@ h2 {
 	background: var(--rust);
 	box-shadow: 0 12px 23px -10px rgb(207 78 49 / 70%);
 	color: white;
+}
+
+.track-controls {
+	display: flex;
+	justify-content: center;
+	gap: 8px;
+	margin-top: 13px;
+}
+
+.track-controls button {
+	padding: 6px 9px;
+	border: 1px solid var(--line);
+	border-radius: 7px;
+	background: transparent;
+	color: var(--muted);
+	cursor: pointer;
+	font-family: var(--mono);
+	font-size: 0.56rem;
 }
 
 .player-options {

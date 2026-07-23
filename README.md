@@ -51,7 +51,13 @@ The persistent player is mounted in the root layout and connected to a single `H
 managed by an audio service, so route navigation does not replace it. Playback restores and
 persists progress, respects per-show speed and completion rules, advances to the next eligible
 episode, exposes Media Session actions, and remembers the loaded episode across reloads. The mini
-cassette player expands into the full control deck with seeking, speed, and sleep timer controls.
+cassette player expands into the full control deck with seeking, episode navigation, speed, and
+sleep timer controls. Per-show intro/outro skips are applied by the audio engine, and failed media
+requests expose an explicit retry action.
+
+Library's continue-listening deck is calculated from real subscriptions and episode state: it
+prefers an unfinished episode, otherwise selects the oldest eligible episode, and reports remaining
+binge count and estimated time.
 
 The `/api/feed` fallback accepts public HTTP(S) feeds, rejects common local/private network
 destinations (including after redirects), enforces a timeout and 10 MB response limit, and never

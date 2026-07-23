@@ -19,6 +19,8 @@ export async function saveSubscription(
 		startEpisodeId,
 		startPublishedAt: startEpisode.publishedAt,
 		playbackSpeed: existing?.playbackSpeed ?? 1,
+		skipIntroSeconds: existing?.skipIntroSeconds ?? 0,
+		skipOutroSeconds: existing?.skipOutroSeconds ?? 0,
 		completionPercent: existing?.completionPercent ?? 0.9,
 		includeTrailers: existing?.includeTrailers ?? false,
 		includeBonus: existing?.includeBonus ?? true,
@@ -103,6 +105,8 @@ export async function updateStartBoundary(
 export interface SubscriptionPreferences {
 	mode: Subscription['mode'];
 	playbackSpeed: number;
+	skipIntroSeconds: number;
+	skipOutroSeconds: number;
 	completionPercent: number;
 	includeTrailers: boolean;
 	includeBonus: boolean;

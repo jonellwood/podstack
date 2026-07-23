@@ -35,6 +35,8 @@
 	let sort = $state<EpisodeSort>('oldest');
 	let preferenceMode = $state<Subscription['mode']>('binge');
 	let preferenceSpeed = $state(1);
+	let preferenceIntro = $state(0);
+	let preferenceOutro = $state(0);
 	let preferenceCompletion = $state(0.9);
 	let preferenceTrailers = $state(false);
 	let preferenceBonus = $state(true);
@@ -73,6 +75,8 @@
 		);
 		preferenceMode = subscription.mode;
 		preferenceSpeed = subscription.playbackSpeed;
+		preferenceIntro = subscription.skipIntroSeconds;
+		preferenceOutro = subscription.skipOutroSeconds;
 		preferenceCompletion = subscription.completionPercent;
 		preferenceTrailers = subscription.includeTrailers;
 		preferenceBonus = subscription.includeBonus;
@@ -134,6 +138,8 @@
 		subscription = await updateSubscriptionPreferences(subscription, {
 			mode: preferenceMode,
 			playbackSpeed: preferenceSpeed,
+			skipIntroSeconds: preferenceIntro,
+			skipOutroSeconds: preferenceOutro,
 			completionPercent: preferenceCompletion,
 			includeTrailers: preferenceTrailers,
 			includeBonus: preferenceBonus
@@ -215,6 +221,26 @@
 					<option value={0.9}>90%</option>
 					<option value={0.95}>95%</option>
 					<option value={1}>100%</option>
+				</select>
+			</label>
+			<label>
+				<span>Skip intro</span>
+				<select bind:value={preferenceIntro}>
+					<option value={0}>Off</option>
+					<option value={15}>15 seconds</option>
+					<option value={30}>30 seconds</option>
+					<option value={60}>60 seconds</option>
+					<option value={90}>90 seconds</option>
+				</select>
+			</label>
+			<label>
+				<span>Skip outro</span>
+				<select bind:value={preferenceOutro}>
+					<option value={0}>Off</option>
+					<option value={15}>Last 15 seconds</option>
+					<option value={30}>Last 30 seconds</option>
+					<option value={60}>Last 60 seconds</option>
+					<option value={90}>Last 90 seconds</option>
 				</select>
 			</label>
 			<label class="check-setting">
