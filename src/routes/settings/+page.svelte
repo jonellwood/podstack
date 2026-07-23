@@ -89,8 +89,11 @@
 			awaitingCode = true;
 			accountMessage = 'Code sent. Enter the eight digits from your email.';
 		} catch (error) {
+			awaitingCode = true;
 			accountMessage =
-				error instanceof Error ? error.message : 'The sign-in link could not be sent.';
+				error instanceof Error
+					? `${error.message} If you already have a code, enter it below.`
+					: 'The code could not be sent. If you already have one, enter it below.';
 		} finally {
 			accountBusy = false;
 		}
@@ -104,7 +107,17 @@
 			accountSession = await verifySignInCode(accountEmail, accountCode);
 			accountCode = '';
 			awaitingCode = false;
-			accountMessage = 'Deck connected. You can sync this stack now.';
+			accountMessage = 'Deck connected. Syncing this stack…';
+			try {
+				const summary = await syncNow();
+				lastSyncedAt = summary.syncedAt;
+				accountMessage = `Deck connected · synced ${summary.subscriptions} show(s), ${summary.episodeStates} episode state(s), and ${summary.queueItems} queue item(s).`;
+				await loadDiagnostics();
+			} catch (syncError) {
+				accountMessage = `Deck connected, but the first sync failed: ${
+					syncError instanceof Error ? syncError.message : 'Unknown sync error.'
+				}`;
+			}
 		} catch (error) {
 			accountMessage =
 				error instanceof Error ? error.message : 'The sign-in code could not be verified.';
@@ -330,6 +343,18 @@
 						>
 							Send another code
 						</button>
+						<button
+							class="resend-code"
+							type="button"
+							disabled={accountBusy}
+							onclick={() => {
+								awaitingCode = false;
+								accountCode = '';
+								accountMessage = '';
+							}}
+						>
+							Use a different email
+						</button>
 					</form>
 				{:else}
 					<form
@@ -352,6 +377,20 @@
 								{accountBusy ? 'Sending…' : 'Email a sign-in code'}
 							</button>
 						</div>
+						<button
+							class="resend-code"
+							type="button"
+							onclick={() => {
+								if (!accountEmail) {
+									accountMessage = 'Enter the email address that received the code first.';
+									return;
+								}
+								awaitingCode = true;
+								accountMessage = 'Enter the eight-digit code you already received.';
+							}}
+						>
+							I already have a code
+						</button>
 					</form>
 				{/if}
 			{:else}
