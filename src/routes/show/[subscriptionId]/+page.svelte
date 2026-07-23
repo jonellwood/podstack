@@ -9,6 +9,7 @@
 		type EpisodeSort,
 		type PlayedFilter
 	} from '$lib/domain/library/episode-browser';
+	import { audioService } from '$lib/services/audio.service';
 	import { loadFeed } from '$lib/services/feed.service';
 	import {
 		refreshStoredFeed,
@@ -296,6 +297,9 @@
 						{episode.durationSeconds ? formatDuration(episode.durationSeconds) : '—'}
 					</span>
 					<div class="episode-actions">
+						<button class="play-episode" onclick={() => audioService.loadEpisode(episode.id)}>
+							Play episode
+						</button>
 						<button onclick={() => startHere(episode)}>Start binge here</button>
 						<button
 							onclick={() => markOne(episode, !episodeStates.get(episode.id)?.played)}

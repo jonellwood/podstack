@@ -3,11 +3,11 @@
 Podstack is a binge-first podcast player: choose a starting point, listen oldest to newest, catch
 up, and intentionally let a show accumulate before the next binge.
 
-This repository has completed **Milestone 1**. It provides a responsive SvelteKit application
-shell, local IndexedDB schema, installable PWA assets, defensive RSS ingestion, starting-point
-selection, persisted subscriptions, chronological show browsing, and duplicate-safe refresh. The
-original sample library remains clearly marked preview content while real subscriptions appear in
-their own on-device section.
+This repository has completed **Milestone 1** and begun **Milestone 2**. It provides a responsive
+SvelteKit application shell, local IndexedDB schema, installable PWA assets, defensive RSS
+ingestion, starting-point selection, persisted subscriptions, chronological show browsing, and
+duplicate-safe refresh. The original sample library remains clearly marked preview content while
+real subscriptions appear in their own on-device section.
 
 Show Detail also supports title search, played/unplayed filtering, chronological sorting, reversible
 bulk played state, moving the binge start boundary, and per-show mode, playback speed, completion,
@@ -47,8 +47,11 @@ Node 22 or newer is required.
 - `src/service-worker.ts` caches the application shell and same-origin metadata. It deliberately
   avoids cross-origin and audio requests.
 
-The persistent player is mounted in the root layout so route navigation does not replace it. In
-Milestone 2 it will be connected to a single `HTMLAudioElement` managed by an audio service.
+The persistent player is mounted in the root layout and connected to a single `HTMLAudioElement`
+managed by an audio service, so route navigation does not replace it. Playback restores and
+persists progress, respects per-show speed and completion rules, advances to the next eligible
+episode, exposes Media Session actions, and remembers the loaded episode across reloads. The mini
+cassette player expands into the full control deck with seeking, speed, and sleep timer controls.
 
 The `/api/feed` fallback accepts public HTTP(S) feeds, rejects common local/private network
 destinations (including after redirects), enforces a timeout and 10 MB response limit, and never
@@ -58,9 +61,9 @@ receives podcast credentials. Private authenticated feeds are not supported yet.
 
 Dependencies are intentionally small:
 
-- **SvelteKit, Svelte, Vite, and adapter-auto** provide the application framework, compiler,
-  development server, and environment-sensitive builds. Reimplementing those capabilities with
-  platform APIs is outside the product scope.
+- **SvelteKit, Svelte, Vite, and the Netlify adapter** provide the application framework, compiler,
+  development server, and Netlify Functions build. The explicit adapter keeps the feed fallback
+  endpoint available in production.
 - **Dexie** provides a typed, migration-friendly IndexedDB API. Raw IndexedDB is asynchronous and
   error-prone enough to obscure the local-first domain model.
 - **TypeScript and svelte-check** enforce type safety across components and domain code.
@@ -71,6 +74,18 @@ Dependencies are intentionally small:
   CSS, and Svelte files.
 
 No runtime font, analytics, authentication, media proxy, or hosted-media dependency is used.
+
+## Netlify deployment
+
+The project uses the official SvelteKit Netlify adapter in standard Node-function mode. Netlify
+configuration lives in `netlify.toml`:
+
+- Build command: `npm run build`
+- Publish directory: `build`
+- Node version: 22
+
+The `/api/feed` CORS fallback is emitted as part of the adapter's Netlify server function. No
+Netlify environment variables are required for the current local-first release.
 
 ## Product source of truth
 
