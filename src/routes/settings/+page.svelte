@@ -12,6 +12,7 @@
 	} from '$lib/services/account.service';
 	import { loadFeed } from '$lib/services/feed.service';
 	import { saveSubscription } from '$lib/services/library.service';
+	import { syncNow } from '$lib/services/sync.service';
 
 	let importing = $state(false);
 	let transferMessage = $state('');
@@ -20,6 +21,8 @@
 	let accountBusy = $state(false);
 	let accountSession = $state<Session | null>(null);
 	let syncConfigured = $state(false);
+	let syncing = $state(false);
+	let lastSyncedAt = $state<string | undefined>();
 	let diagnostics = $state({
 		subscriptions: 0,
 		episodes: 0,
@@ -55,6 +58,9 @@
 
 	onMount(() => {
 		void loadDiagnostics();
+		void db.settings.get('sync.lastAt').then((setting) => {
+			if (typeof setting?.value === 'string') lastSyncedAt = setting.value;
+		});
 		syncConfigured = isAccountSyncConfigured();
 		if (!syncConfigured) return;
 		void getAccountSession()
@@ -96,6 +102,21 @@
 			accountMessage = error instanceof Error ? error.message : 'Sign out failed.';
 		} finally {
 			accountBusy = false;
+		}
+	}
+
+	async function synchronize() {
+		syncing = true;
+		accountMessage = 'Lining up both tape decks…';
+		try {
+			const summary = await syncNow();
+			lastSyncedAt = summary.syncedAt;
+			accountMessage = `Synced ${summary.subscriptions} show(s), ${summary.episodeStates} episode state(s), and ${summary.queueItems} queue item(s).`;
+			await loadDiagnostics();
+		} catch (error) {
+			accountMessage = error instanceof Error ? error.message : 'Sync failed.';
+		} finally {
+			syncing = false;
 		}
 	}
 
@@ -245,9 +266,14 @@
 				</p>
 			</div>
 			{#if accountSession}
-				<button onclick={signOut} disabled={accountBusy}>
-					{accountBusy ? 'Signing out…' : 'Sign out'}
-				</button>
+				<div class="sync-actions">
+					<button class="sync-now" onclick={synchronize} disabled={syncing}>
+						{syncing ? 'Syncing…' : 'Sync now'}
+					</button>
+					<button onclick={signOut} disabled={accountBusy}>
+						{accountBusy ? 'Signing out…' : 'Sign out'}
+					</button>
+				</div>
 			{:else if syncConfigured}
 				<form
 					onsubmit={(event) => {
@@ -276,7 +302,9 @@
 			{#if accountMessage}<p class="account-message" aria-live="polite">{accountMessage}</p>{/if}
 			{#if accountSession}
 				<p class="sync-foundation-note">
-					Account connected. Data transfer will be enabled after the first migration is applied.
+					{lastSyncedAt
+						? `Last synced ${new Date(lastSyncedAt).toLocaleString()}.`
+						: 'This deck has not synced yet.'}
 				</p>
 			{/if}
 		</div>

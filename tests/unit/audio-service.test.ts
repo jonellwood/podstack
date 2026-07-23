@@ -126,9 +126,10 @@ describe.sequential('AudioService', () => {
 		await service.loadEpisode(episodes[0].id, false);
 		audio.currentTime = 100;
 		audio.dispatchEvent(new Event('ended'));
-		await settle();
 
-		expect((await db.episodeStates.get(episodes[0].id))?.played).toBe(true);
-		expect(get(playerState).episode?.id).toBe(episodes[1].id);
+		await vi.waitFor(async () => {
+			expect((await db.episodeStates.get(episodes[0].id))?.played).toBe(true);
+			expect(get(playerState).episode?.id).toBe(episodes[1].id);
+		});
 	});
 });

@@ -118,19 +118,20 @@ clear configuration message for search.
 
 ## Optional Supabase account sync
 
-The first Milestone 4 foundation lives in `supabase/migrations`. Before enabling account controls,
-apply the migration to a Supabase project and configure:
+The Milestone 4 schema and controlled metadata-ingestion function live in `supabase/migrations`.
+Apply every migration in filename order to a Supabase project, then configure:
 
 ```sh
 PUBLIC_SUPABASE_URL=your_project_url
 PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_publishable_key
 ```
 
-The migration creates canonical metadata tables plus user-owned subscriptions, episode state,
+The migrations create canonical metadata tables plus user-owned subscriptions, episode state,
 queue, devices, and tombstone-capable sync events. Every user-owned table has RLS enabled and
 policies scoped with `auth.uid()`. Canonical metadata is read-only to authenticated browser
-clients. Account sign-in is optional and uses email magic links; signing out never removes local
-data.
+clients; authenticated ingestion goes through one constrained database function. Account sign-in
+is optional and uses email magic links; signing out never removes local data. The Settings screen
+provides manual push/pull sync, device registration, merged counts, and last-sync status.
 
 ## Product source of truth
 

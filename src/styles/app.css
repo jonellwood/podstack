@@ -1265,8 +1265,14 @@ h2 {
 	font-weight: 700;
 }
 
-.account-sync > button {
+.sync-actions {
+	display: flex;
+	gap: 8px;
 	margin-top: 14px;
+}
+
+.sync-actions .sync-now {
+	background: var(--rust);
 }
 
 .sync-unavailable,
