@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Defensive Radio</title>
+    <description>Edge cases</description>
+    <item>
+      <title>Playable</title>
+      <guid>same-guid</guid>
+      <pubDate>Wed, 01 Jan 2025 12:00:00 GMT</pubDate>
+      <enclosure url="https://cdn.example.com/one.mp3" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>Repeated identity</title>
+      <guid>same-guid</guid>
+      <pubDate>Thu, 02 Jan 2025 12:00:00 GMT</pubDate>
+      <enclosure url="https://cdn.example.com/duplicate.mp3" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>Missing enclosure</title>
+      <guid>missing-media</guid>
+      <pubDate>Fri, 03 Jan 2025 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Missing date</title>
+      <guid>missing-date</guid>
+      <enclosure url="https://cdn.example.com/no-date.mp3" type="audio/mpeg"/>
+    </item>
+  </channel>
+</rss>
+

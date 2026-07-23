@@ -1,0 +1,24 @@
+{
+	"name": "Podstack",
+	"short_name": "Podstack",
+	"description": "A binge-first podcast player for listening oldest to newest.",
+	"start_url": "/library",
+	"display": "standalone",
+	"background_color": "#f4eee4",
+	"theme_color": "#342018",
+	"orientation": "any",
+	"icons": [
+		{
+			"src": "/podstack-cassette-icon.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "any"
+		},
+		{
+			"src": "/podstack-cassette-icon.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "maskable"
+		}
+	]
+}

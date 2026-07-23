@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    @keyframes reelspin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    body { margin: 0; }
+    a { color: oklch(58% 0.16 35); }
+    a:hover { color: oklch(48% 0.16 35); }
+  </style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:48px 20px;box-sizing:border-box;background-color:oklch(89% 0.012 75);background-image:repeating-linear-gradient(115deg, oklch(86% 0.012 75) 0px, oklch(86% 0.012 75) 1px, transparent 1px, transparent 14px);font-family:'Space Grotesk',sans-serif;">
+  <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" hint-size="402,874">
+
+    <div style="position:relative;height:100%;display:flex;flex-direction:column;background:oklch(95% 0.015 80);overflow:hidden;">
+
+      <div style="flex-shrink:0;background:oklch(22% 0.03 45);padding:54px 20px 16px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="position:relative;width:26px;height:26px;">
+            <div style="position:absolute;width:24px;height:7px;border-radius:3px;background:oklch(58% 0.16 35);transform:rotate(-8deg);top:0;left:1px;"></div>
+            <div style="position:absolute;width:24px;height:7px;border-radius:3px;background:oklch(74% 0.13 80);transform:rotate(5deg);top:8px;left:-1px;"></div>
+            <div style="position:absolute;width:24px;height:7px;border-radius:3px;background:oklch(97% 0.01 80);transform:rotate(-4deg);top:16px;left:2px;"></div>
+          </div>
+          <span style="font-weight:700;font-size:19px;color:oklch(97% 0.01 80);letter-spacing:-0.3px;">Podstack</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <div style="width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;">
+            <div style="display:flex;flex-direction:column;gap:2px;">
+              <div style="width:14px;height:4px;border-radius:1px;background:oklch(97% 0.01 80);"></div>
+              <div style="width:14px;height:4px;border-radius:1px;background:oklch(97% 0.01 80);"></div>
+            </div>
+          </div>
+          <div style="width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;">
+            <div style="display:flex;flex-direction:column;gap:3px;align-items:flex-start;">
+              <div style="width:14px;height:2px;background:oklch(97% 0.01 80);"></div>
+              <div style="width:10px;height:2px;background:oklch(97% 0.01 80);"></div>
+              <div style="width:14px;height:2px;background:oklch(97% 0.01 80);"></div>
+            </div>
+          </div>
+          <div style="width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;">
+            <div style="display:flex;gap:3px;align-items:flex-end;height:14px;">
+              <div style="width:3px;height:8px;background:oklch(97% 0.01 80);border-radius:1px;"></div>
+              <div style="width:3px;height:14px;background:oklch(97% 0.01 80);border-radius:1px;"></div>
+              <div style="width:3px;height:5px;background:oklch(97% 0.01 80);border-radius:1px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex:1;overflow-y:auto;padding:22px 20px 130px;box-sizing:border-box;">
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1.5px;color:oklch(58% 0.16 35);text-transform:uppercase;margin-bottom:6px;">Thursday, July 23</div>
+        <div style="font-weight:700;font-size:32px;color:oklch(22% 0.03 45);line-height:1.05;">Stack of the day</div>
+        <div style="font-size:13px;color:oklch(48% 0.02 60);margin-top:8px;max-width:250px;line-height:1.4;">Five shows in rotation. Pull one off the top.</div>
+
+        <button style="margin-top:16px;width:100%;padding:12px;border-radius:14px;border:2px dashed oklch(70% 0.03 60);background:transparent;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;letter-spacing:0.5px;color:oklch(40% 0.02 60);cursor:pointer;">+ Toss another on the stack</button>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1.5px;color:oklch(48% 0.02 60);text-transform:uppercase;margin:30px 0 10px;">Top of the stack</div>
+
+        <div style="background:oklch(58% 0.16 35);border-radius:20px;padding:18px;position:relative;overflow:hidden;box-shadow:0 12px 26px -14px rgba(30,10,0,0.55);">
+          <div style="position:absolute;inset:0;background-image:repeating-linear-gradient(115deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 10px);pointer-events:none;"></div>
+          <div style="display:flex;align-items:center;gap:12px;position:relative;">
+            <div style="width:44px;height:44px;border-radius:10px;background:rgba(0,0,0,0.18);display:flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0;">
+              <div style="width:15px;height:15px;border-radius:50%;border:2.5px solid rgba(255,255,255,0.85);animation:reelspin 5s linear infinite;"></div>
+              <div style="width:15px;height:15px;border-radius:50%;border:2.5px solid rgba(255,255,255,0.85);animation:reelspin 5s linear infinite;"></div>
+            </div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.5px;color:rgba(255,255,255,0.85);background:rgba(0,0,0,0.16);padding:5px 9px;border-radius:100px;">EPISODE 412 · TONIGHT'S TAKE</div>
+          </div>
+          <div style="font-weight:700;font-size:21px;color:oklch(98% 0.01 60);margin-top:14px;position:relative;">The Week, Compressed</div>
+          <div style="font-size:12.5px;color:rgba(255,255,255,0.75);margin-top:3px;position:relative;">The Daily Show: Ears Edition · Comedy Central</div>
+
+          <div style="display:flex;gap:2px;margin-top:16px;position:relative;">
+            <sc-for list="{{ upNextTicks }}" as="tick" hint-placeholder-count="30">
+              <div style="flex:1;height:16px;border-radius:1px;background:rgba(255,255,255,0.9);opacity:{{ tick.filled }};"></div>
+            </sc-for>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:rgba(255,255,255,0.75);margin-top:6px;position:relative;">
+            <span>27:14</span>
+            <span>-8:46</span>
+          </div>
+
+          <button onclick="{{ expand }}" style="position:absolute;bottom:18px;right:18px;width:50px;height:50px;border-radius:50%;background:oklch(98% 0.01 60);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+            <div style="width:0;height:0;border-top:9px solid transparent;border-bottom:9px solid transparent;border-left:14px solid oklch(30% 0.03 45);margin-left:3px;"></div>
+          </button>
+        </div>
+
+        <div style="display:flex;align-items:baseline;justify-content:space-between;margin:28px 0 10px;">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1.5px;color:oklch(48% 0.02 60);text-transform:uppercase;">In rotation</div>
+        </div>
+
+        <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;margin:0 -20px;padding-left:20px;padding-right:20px;box-sizing:border-box;">
+
+          <div style="width:152px;flex-shrink:0;background:oklch(91% 0.02 75);border:2px solid oklch(56% 0.11 200);border-radius:16px;padding:14px;">
+            <div style="width:36px;height:36px;border-radius:8px;background:oklch(22% 0.03 45);display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:10px;">
+              <div style="width:11px;height:11px;border-radius:50%;border:2px solid oklch(56% 0.11 200);animation:reelspin 6s linear infinite;"></div>
+              <div style="width:11px;height:11px;border-radius:50%;border:2px solid oklch(56% 0.11 200);animation:reelspin 6s linear infinite;"></div>
+            </div>
+            <div style="font-weight:700;font-size:14.5px;color:oklch(22% 0.03 45);">Syntax.fm</div>
+            <div style="font-size:11px;color:oklch(48% 0.02 60);margin-top:2px;">Wes &amp; Scott</div>
+            <div style="display:flex;gap:2px;margin-top:10px;">
+              <sc-for list="{{ syntaxTicks }}" as="tick" hint-placeholder-count="14">
+                <div style="flex:1;height:12px;border-radius:1px;background:oklch(56% 0.11 200);opacity:{{ tick.filled }};"></div>
+              </sc-for>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:oklch(48% 0.02 60);">14 eps</span>
+              <button style="width:26px;height:26px;border-radius:50%;background:oklch(56% 0.11 200);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                <div style="width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:8px solid white;margin-left:2px;"></div>
+              </button>
+            </div>
+          </div>
+
+          <div style="width:152px;flex-shrink:0;background:oklch(91% 0.02 75);border:2px solid oklch(74% 0.13 80);border-radius:16px;padding:14px;">
+            <div style="width:36px;height:36px;border-radius:8px;background:oklch(22% 0.03 45);display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:10px;">
+              <div style="width:11px;height:11px;border-radius:50%;border:2px solid oklch(74% 0.13 80);animation:reelspin 6s linear infinite;"></div>
+              <div style="width:11px;height:11px;border-radius:50%;border:2px solid oklch(74% 0.13 80);animation:reelspin 6s linear infinite;"></div>
+            </div>
+            <div style="font-weight:700;font-size:14.5px;color:oklch(22% 0.03 45);">ShopTalk Show</div>
+            <div style="font-size:11px;color:oklch(48% 0.02 60);margin-top:2px;">Chris &amp; Dave</div>
+            <div style="display:flex;gap:2px;margin-top:10px;">
+              <sc-for list="{{ shoptalkTicks }}" as="tick" hint-placeholder-count="14">
+                <div style="flex:1;height:12px;border-radius:1px;background:oklch(74% 0.13 80);opacity:{{ tick.filled }};"></div>
+              </sc-for>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:oklch(48% 0.02 60);">9 eps</span>
+              <button style="width:26px;height:26px;border-radius:50%;background:oklch(74% 0.13 80);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                <div style="width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:8px solid white;margin-left:2px;"></div>
+              </button>
+            </div>
+          </div>
+
+          <div style="width:152px;flex-shrink:0;background:oklch(91% 0.02 75);border:2px solid oklch(52% 0.10 130);border-radius:16px;padding:14px;">
+            <div style="width:36px;height:36px;border-radius:8px;background:oklch(22% 0.03 45);display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:10px;">
+              <div style="width:11px;height:11px;border-radius:50%;border:2px solid oklch(52% 0.10 130);animation:reelspin 6s linear infinite;"></div>
+              <div style="width:11px;height:11px;border-radius:50%;border:2px solid oklch(52% 0.10 130);animation:reelspin 6s linear infinite;"></div>
+            </div>
+            <div style="font-weight:700;font-size:14.5px;color:oklch(22% 0.03 45);">History of Rome</div>
+            <div style="font-size:11px;color:oklch(48% 0.02 60);margin-top:2px;">Mike Duncan</div>
+            <div style="display:flex;gap:2px;margin-top:10px;">
+              <sc-for list="{{ historyTicks }}" as="tick" hint-placeholder-count="14">
+                <div style="flex:1;height:12px;border-radius:1px;background:oklch(52% 0.10 130);opacity:{{ tick.filled }};"></div>
+              </sc-for>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:oklch(48% 0.02 60);">179 eps</span>
+              <button style="width:26px;height:26px;border-radius:50%;background:oklch(52% 0.10 130);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                <div style="width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:8px solid white;margin-left:2px;"></div>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1.5px;color:oklch(48% 0.02 60);text-transform:uppercase;margin:28px 0 10px;">Simmering</div>
+
+        <div style="border:2px dashed oklch(75% 0.02 70);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;">
+          <div style="width:30px;height:30px;position:relative;flex-shrink:0;">
+            <div style="position:absolute;width:20px;height:20px;border-radius:50%;background:oklch(52% 0.12 320);top:0;left:5px;"></div>
+            <div style="position:absolute;width:14px;height:14px;border-radius:50%;background:oklch(91% 0.02 75);top:3px;left:12px;"></div>
+          </div>
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:14.5px;color:oklch(22% 0.03 45);">Greeking Out</div>
+            <div style="font-size:11.5px;color:oklch(48% 0.02 60);margin-top:2px;">National Geographic · 3 new episodes brewing quietly</div>
+          </div>
+        </div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:oklch(60% 0.02 60);text-align:center;margin-top:30px;">Preview content for the Podstack design refresh.</div>
+
+      </div>
+
+      <div onclick="{{ expand }}" style="position:absolute;left:0;right:0;bottom:0;background:oklch(22% 0.03 45);padding:10px 16px 22px;display:flex;align-items:center;gap:12px;border-top:2px solid oklch(58% 0.16 35);cursor:pointer;z-index:5;">
+        <div style="width:38px;height:38px;border-radius:10px;background:rgba(0,0,0,0.2);display:flex;align-items:center;justify-content:center;gap:4px;flex-shrink:0;">
+          <div style="width:12px;height:12px;border-radius:50%;border:2px solid oklch(58% 0.16 35);animation:reelspin 5s linear infinite;"></div>
+          <div style="width:12px;height:12px;border-radius:50%;border:2px solid oklch(58% 0.16 35);animation:reelspin 5s linear infinite;"></div>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;color:oklch(58% 0.16 35);text-transform:uppercase;">Now spinning</div>
+          <div style="font-weight:600;font-size:13px;color:oklch(97% 0.01 80);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">The Week, Compressed</div>
+        </div>
+        <button onclick="{{ togglePlaying }}" style="width:36px;height:36px;border-radius:50%;background:oklch(58% 0.16 35);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
+          <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;gap:3px;">
+              <div style="width:3.5px;height:12px;background:white;border-radius:1px;"></div>
+              <div style="width:3.5px;height:12px;background:white;border-radius:1px;"></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ notPlaying }}" hint-placeholder-val="{{ false }}">
+            <div style="width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:11px solid white;margin-left:2px;"></div>
+          </sc-if>
+        </button>
+      </div>
+
+      <div style="position:absolute;inset:0;background:oklch(95% 0.015 80);transition:transform 0.35s cubic-bezier(0.22,1,0.36,1);z-index:20;overflow-y:auto;transform:{{ expandTranslate }};pointer-events:{{ expandPointer }};">
+        <div style="padding:54px 20px 0;display:flex;align-items:center;justify-content:space-between;">
+          <button onclick="{{ collapse }}" style="width:34px;height:34px;border-radius:50%;background:oklch(88% 0.02 75);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+            <div style="width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid oklch(30% 0.03 45);"></div>
+          </button>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1.5px;color:oklch(48% 0.02 60);text-transform:uppercase;">Now spinning</div>
+          <div style="width:34px;"></div>
+        </div>
+
+        <div style="margin:20px 20px 0;background:oklch(22% 0.03 45);border-radius:24px;padding:30px 20px;position:relative;overflow:hidden;">
+          <div style="position:absolute;inset:0;background-image:repeating-linear-gradient(115deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 10px);pointer-events:none;"></div>
+          <div style="position:relative;display:flex;align-items:center;justify-content:center;gap:56px;">
+            <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:130px;height:4px;background:oklch(58% 0.16 35);border-radius:4px;opacity:0.55;"></div>
+            <div style="width:64px;height:64px;border-radius:50%;border:4px solid oklch(74% 0.13 80);position:relative;display:flex;align-items:center;justify-content:center;animation:reelspin 4.5s linear infinite;background:oklch(22% 0.03 45);">
+              <div style="width:16px;height:16px;border-radius:50%;background:oklch(74% 0.13 80);"></div>
+            </div>
+            <div style="width:64px;height:64px;border-radius:50%;border:4px solid oklch(74% 0.13 80);position:relative;display:flex;align-items:center;justify-content:center;animation:reelspin 4.5s linear infinite;background:oklch(22% 0.03 45);">
+              <div style="width:16px;height:16px;border-radius:50%;background:oklch(74% 0.13 80);"></div>
+            </div>
+          </div>
+          <div style="text-align:center;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.5);margin-top:18px;position:relative;">SIDE A</div>
+        </div>
+
+        <div style="padding:20px 20px 0;">
+          <div style="display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.5px;color:oklch(58% 0.16 35);background:oklch(90% 0.06 40);padding:5px 9px;border-radius:100px;">EPISODE 412 · TONIGHT'S TAKE</div>
+          <div style="font-weight:700;font-size:24px;color:oklch(22% 0.03 45);margin-top:12px;line-height:1.15;">The Week, Compressed</div>
+          <div style="font-size:13px;color:oklch(48% 0.02 60);margin-top:4px;">The Daily Show: Ears Edition · Comedy Central</div>
+
+          <div style="display:flex;gap:2px;margin-top:20px;">
+            <sc-for list="{{ nowPlayingTicks }}" as="tick" hint-placeholder-count="30">
+              <div style="flex:1;height:18px;border-radius:1px;background:oklch(58% 0.16 35);opacity:{{ tick.filled }};"></div>
+            </sc-for>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:11px;color:oklch(48% 0.02 60);margin-top:6px;">
+            <span>27:14</span>
+            <span>-8:46</span>
+          </div>
+
+          <div style="display:flex;justify-content:center;align-items:center;gap:16px;margin-top:28px;">
+            <button style="width:56px;height:56px;border-radius:16px;background:oklch(91% 0.02 75);border:2px solid oklch(85% 0.02 70);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;">
+              <div style="display:flex;">
+                <div style="width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-right:8px solid oklch(30% 0.03 45);"></div>
+                <div style="width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-right:8px solid oklch(30% 0.03 45);margin-left:-2px;"></div>
+              </div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:oklch(48% 0.02 60);">15</span>
+            </button>
+
+            <button onclick="{{ togglePlaying }}" style="width:78px;height:78px;border-radius:22px;background:oklch(58% 0.16 35);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 20px -8px oklch(58% 0.16 35 / 0.6);">
+              <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;gap:6px;">
+                  <div style="width:6px;height:24px;background:white;border-radius:2px;"></div>
+                  <div style="width:6px;height:24px;background:white;border-radius:2px;"></div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ notPlaying }}" hint-placeholder-val="{{ false }}">
+                <div style="width:0;height:0;border-top:13px solid transparent;border-bottom:13px solid transparent;border-left:20px solid white;margin-left:4px;"></div>
+              </sc-if>
+            </button>
+
+            <button style="width:56px;height:56px;border-radius:16px;background:oklch(91% 0.02 75);border:2px solid oklch(85% 0.02 70);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;">
+              <div style="display:flex;">
+                <div style="width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:8px solid oklch(30% 0.03 45);"></div>
+                <div style="width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:8px solid oklch(30% 0.03 45);margin-left:-2px;"></div>
+              </div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:oklch(48% 0.02 60);">30</span>
+            </button>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:22px;">
+            <button onclick="{{ cycleSpeed }}" style="flex:1;background:oklch(91% 0.02 75);border-radius:14px;padding:12px 8px;border:none;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;">
+              <div style="width:26px;height:26px;border-radius:50%;border:2px solid oklch(30% 0.03 45);position:relative;">
+                <div style="position:absolute;top:50%;left:50%;width:2px;height:11px;background:oklch(30% 0.03 45);transform-origin:bottom center;transform:translate(-50%,-100%) {{ speedDialTransform }};"></div>
+              </div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:oklch(22% 0.03 45);">{{ speedLabel }}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:oklch(48% 0.02 60);">speed</span>
+            </button>
+
+            <button onclick="{{ cycleSleep }}" style="flex:1;background:oklch(91% 0.02 75);border-radius:14px;padding:12px 8px;border:none;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;">
+              <div style="width:22px;height:22px;position:relative;">
+                <div style="position:absolute;width:22px;height:22px;border-radius:50%;background:oklch(30% 0.03 45);"></div>
+                <div style="position:absolute;width:16px;height:16px;border-radius:50%;background:oklch(91% 0.02 75);top:1px;left:7px;"></div>
+              </div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:oklch(22% 0.03 45);">{{ sleepLabel }}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:oklch(48% 0.02 60);">sleep</span>
+            </button>
+
+            <button onclick="{{ toggleDownload }}" style="flex:1;background:oklch(91% 0.02 75);border-radius:14px;padding:12px 8px;border:none;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+                <div style="width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid {{ downloadColor }};"></div>
+                <div style="width:14px;height:2px;background:{{ downloadColor }};border-radius:1px;"></div>
+              </div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:oklch(22% 0.03 45);">{{ downloadLabel }}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:oklch(48% 0.02 60);">offline</span>
+            </button>
+          </div>
+
+          <button onclick="{{ toggleTranscript }}" style="width:100%;margin-top:20px;background:oklch(91% 0.02 75);border-radius:14px;padding:13px 16px;border:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:oklch(22% 0.03 45);">{{ transcriptLabel }}</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(48% 0.02 60);">{{ transcriptArrow }}</span>
+          </button>
+
+          <sc-if value="{{ transcriptOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="border:2px dashed oklch(80% 0.02 70);border-radius:14px;padding:14px;margin-top:8px;display:flex;flex-direction:column;gap:10px;">
+              <sc-for list="{{ transcriptLines }}" as="line" hint-placeholder-count="4">
+                <div style="display:flex;gap:10px;">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:oklch(58% 0.16 35);flex-shrink:0;width:38px;">{{ line.time }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(30% 0.02 60);line-height:1.5;">{{ line.text }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <div style="height:50px;"></div>
+        </div>
+      </div>
+
+    </div>
+
+  </x-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { expanded: false, speedIndex: 0, sleepIndex: 0, downloaded: false, transcriptOpen: false, playing: true };
+
+  makeTicks(frac, count) {
+    return Array.from({ length: count }, (_, i) => ({ filled: i / count < frac ? 1 : 0.18 }));
+  }
+
+  renderVals() {
+    const speeds = [1, 1.25, 1.5, 1.75, 2];
+    const sleepOptions = ['Off', '15m', '30m', '45m', '60m'];
+    const speedDeg = -60 + this.state.speedIndex * 30;
+    return {
+      expandTranslate: this.state.expanded ? 'translateY(0)' : 'translateY(100%)',
+      expandPointer: this.state.expanded ? 'auto' : 'none',
+      expand: () => this.setState({ expanded: true }),
+      collapse: () => this.setState({ expanded: false }),
+      playing: this.state.playing,
+      notPlaying: !this.state.playing,
+      togglePlaying: (e) => { e.stopPropagation(); this.setState(s => ({ playing: !s.playing })); },
+      speedLabel: speeds[this.state.speedIndex] + '\u00D7',
+      speedDialTransform: 'rotate(' + speedDeg + 'deg)',
+      cycleSpeed: () => this.setState(s => ({ speedIndex: (s.speedIndex + 1) % speeds.length })),
+      sleepLabel: sleepOptions[this.state.sleepIndex],
+      cycleSleep: () => this.setState(s => ({ sleepIndex: (s.sleepIndex + 1) % sleepOptions.length })),
+      downloaded: this.state.downloaded,
+      downloadColor: this.state.downloaded ? 'oklch(58% 0.16 35)' : 'oklch(30% 0.03 45)',
+      downloadLabel: this.state.downloaded ? 'Saved' : 'Save',
+      toggleDownload: () => this.setState(s => ({ downloaded: !s.downloaded })),
+      transcriptOpen: this.state.transcriptOpen,
+      transcriptLabel: this.state.transcriptOpen ? 'Hide transcript' : 'Show transcript',
+      transcriptArrow: this.state.transcriptOpen ? '\u25B4' : '\u25BE',
+      toggleTranscript: () => this.setState(s => ({ transcriptOpen: !s.transcriptOpen })),
+      upNextTicks: this.makeTicks(0.62, 30),
+      nowPlayingTicks: this.makeTicks(0.62, 30),
+      syntaxTicks: this.makeTicks(0.35, 14),
+      shoptalkTicks: this.makeTicks(0.12, 14),
+      historyTicks: this.makeTicks(0.8, 14),
+      transcriptLines: [
+        { time: '00:00', text: 'Cold open \u2014 tonight\u2019s headlines, rapid-fire.' },
+        { time: '04:15', text: 'Correspondent field piece begins.' },
+        { time: '11:30', text: 'Panel roundtable on the week\u2019s news.' },
+        { time: '19:02', text: 'Audience Q&A and closing jokes.' },
+      ],
+    };
+  }
+}
+
+</script>
+</body>
+</html>
